@@ -89,10 +89,10 @@ enum Command {
     },
     /// List, save or replace the module's chimes
     #[command(subcommand)]
-    Chimes(Chimes),
+    Chimes(ChimesCmd),
     /// Show or change the chime volume and the switch-off time
     #[command(subcommand)]
-    Settings(SettingsCommand),
+    Settings(SettingsCmd),
     /// Show what a backup file contains (no tool needed)
     Inspect { file: PathBuf },
     /// Make a renamed copy of a backup file (no tool needed)
@@ -130,7 +130,7 @@ impl From<NewSettings> for Settings {
 
 // The commands under `settings`.
 #[derive(Subcommand)]
-enum SettingsCommand {
+enum SettingsCmd {
     /// Show the current values
     Show {
         /// Look in a backup file instead of the module
@@ -157,7 +157,7 @@ enum SettingsCommand {
 
 // The commands under `chimes`.
 #[derive(Subcommand)]
-enum Chimes {
+enum ChimesCmd {
     /// List the chimes and the space left
     List {
         /// Look in a backup file instead of the module
@@ -422,10 +422,10 @@ fn with_image(
 fn settings(
     port: Option<&str>,
     wait: u8,
-    command: SettingsCommand,
+    command: SettingsCmd,
 ) -> Result<()> {
     match command {
-        SettingsCommand::Show { file } => with_image(port, wait, file, |img| {
+        SettingsCmd::Show { file } => with_image(port, wait, file, |img| {
             let img = img.jlfs()?;
             let s = img.settings();
             match (s.chime_volume, img.max_volume()) {
@@ -444,12 +444,12 @@ fn settings(
             }
             Ok(())
         }),
-        SettingsCommand::Patch { file, new, output } => {
+        SettingsCmd::Patch { file, new, output } => {
             save_new(&output, &read_image(&file)?.with_settings(new.into())?)?;
             println!("Saved {}", output.display());
             Ok(())
         }
-        SettingsCommand::Set { new, yes } => with_module(port, wait, |chip| {
+        SettingsCmd::Set { new, yes } => with_module(port, wait, |chip| {
             let new: Settings = new.into();
             let (current, backup, firmware) = read_for_change(chip)?;
             let img = firmware.jlfs()?;
@@ -483,10 +483,10 @@ fn minutes(m: u8) -> String {
 }
 
 /// Carry out the `chimes` commands.
-fn chimes(port: Option<&str>, wait: u8, command: Chimes) -> Result<()> {
+fn chimes(port: Option<&str>, wait: u8, command: ChimesCmd) -> Result<()> {
     match command {
-        Chimes::List { file } => with_image(port, wait, file, list_chimes),
-        Chimes::Export { folder, file } => {
+        ChimesCmd::List { file } => with_image(port, wait, file, list_chimes),
+        ChimesCmd::Export { folder, file } => {
             with_image(port, wait, file, |img| {
                 fs::create_dir_all(&folder).with_context(|| {
                     format!("cannot create {}", folder.display())
@@ -511,7 +511,7 @@ fn chimes(port: Option<&str>, wait: u8, command: Chimes) -> Result<()> {
                 Ok(())
             })
         }
-        Chimes::Convert { input, output, preview, raw } => {
+        ChimesCmd::Convert { input, output, preview, raw } => {
             if audio::has_extension(&output, "mp3") {
                 ensure!(
                     preview.is_none(),
@@ -543,14 +543,14 @@ fn chimes(port: Option<&str>, wait: u8, command: Chimes) -> Result<()> {
             }
             Ok(())
         }
-        Chimes::Patch { file, chimes, output, raw } => {
+        ChimesCmd::Patch { file, chimes, output, raw } => {
             let new = load_chimes(&chimes, raw)?;
             let target = read_image(&file)?.with_chimes(&new)?;
             save_new(&output, &target)?;
             println!("Saved {}", output.display());
             Ok(())
         }
-        Chimes::Set { chimes, raw, yes } => {
+        ChimesCmd::Set { chimes, raw, yes } => {
             let new = load_chimes(&chimes, raw)?; // before touching the module
             with_module(port, wait, |chip| {
                 let (current, backup, img) = read_for_change(chip)?;
