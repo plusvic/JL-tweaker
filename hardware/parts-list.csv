@@ -1,0 +1,19 @@
+Qty,Reference,Part,Notes
+1,U1,Raspberry Pi Pico or Pico W,With 2 x 20-pin male headers soldered on
+2,(for U1),1 x 20 female socket 2.54 mm,The Pico plugs into these
+1,U2,TPS2553DBVR (SOT-23-6),Surface mount. Not TPS2552: its enable input is inverted
+1,U3,USBLC6-2SC6 (SOT-23-6),Surface mount
+1,J1,1 x 2 male pin header 2.54 mm,Module power: 5V and GND
+1,J2,1 x 2 male pin header 2.54 mm,Module data: D+ and D-
+1,J3,"Amphenol 87520-0012BLF, USB-A socket",For modules with a USB connector. Through hole
+2,"R1, R2",22 ohm 1/4 W axial,
+2,"R3, R9",1 kohm 1/4 W axial,
+2,"R4, R5",15 kohm 1/4 W axial,15k to 22k works
+1,R6,100 kohm 1% 1/4 W axial,Sets the current limit
+2,"R7, R8",10 kohm 1/4 W axial,
+2,"R10, R11",470 ohm 1/4 W axial,
+2,"C1, C3",10 uF 16 V electrolytic,"5 mm diameter, 2.5 mm lead spacing. Long lead is +"
+1,C2,100 nF ceramic,5 mm lead spacing
+1,D1,Green LED 3 mm,Long lead goes in the round pad
+1,D2,Red LED 3 mm,Long lead goes in the round pad
+4,(optional),M3 standoffs and screws,

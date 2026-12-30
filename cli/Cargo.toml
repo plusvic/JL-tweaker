@@ -1,0 +1,19 @@
+[package]
+name = "jl-tweaker"
+version = "0.15.2"
+edition = "2021"
+description = "Read, back up and rename JieLi Bluetooth modules through the jl-tweaker tool"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+g729-sys = "0.3"
+hound = "3.5"
+indicatif = "0.17"
+mp3lame-encoder = "0.3"
+# Without default features there is no dependency on libudev.
+serialport = { version = "4", default-features = false }
+
+[profile.release]
+strip = true

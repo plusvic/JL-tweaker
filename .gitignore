@@ -1,0 +1,17 @@
+# Backups of modules. They hold the module's firmware and may hold its Bluetooth
+# address and paired devices, so never publish them.
+*.bin
+!cli/loader/*.bin
+
+# Datasheets belong to JieLi
+/datasheets/
+
+# Build output
+target/
+build/
+
+# Local settings and caches
+.idea/
+*.kicad_prl
+fp-info-cache
+*-backups/

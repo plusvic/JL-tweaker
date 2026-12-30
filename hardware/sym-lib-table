@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "jl-tweaker")(type "KiCad")(uri "${KIPRJMOD}/jl-tweaker.kicad_sym")(options "")(descr "jl-tweaker parts"))
+)
