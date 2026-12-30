@@ -274,7 +274,7 @@ impl Link {
             .context("the event log needs firmware 0.7 on the Pico")?;
         let mut out = String::new();
         let mut last = 0.0;
-        for e in r.chunks_exact(9) {
+        for e in r.as_chunks::<9>().0 {
             let ms = |i: usize| {
                 u32::from_le_bytes([e[i], e[i + 1], e[i + 2], e[i + 3]]) as f64
                     / 1000.0

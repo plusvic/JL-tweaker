@@ -73,7 +73,7 @@ pub fn encode(samples: &[i16]) -> Vec<u8> {
 /// Decode WTG to samples.
 pub fn decode(wtg: &[u8]) -> Vec<i16> {
     let mut dec = Decoder::new();
-    wtg.chunks_exact(FRAME_BYTES)
+    wtg.as_chunks::<FRAME_BYTES>().0.iter()
         .flat_map(|f| dec.decode(&from_wtg(f), false, false, false))
         .collect()
 }

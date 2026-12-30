@@ -185,7 +185,7 @@ fn find<'a>(files: &'a [File], name: &str) -> Result<&'a File> {
 /// `user.app`. The checksum alone is not enough, because about one wrong key
 /// in 65536 passes it.
 fn find_key(raw: &[u8], app: usize, sys: &File) -> Option<u16> {
-    if sys.data.start < app || (sys.data.start - app) % 32 != 0 {
+    if sys.data.start < app || !(sys.data.start - app).is_multiple_of(32) {
         return None;
     }
     let mut keys = (0..=u16::MAX).filter(|&key| {
@@ -241,7 +241,7 @@ impl SydfsImage {
         );
 
         let mut second = Vec::new();
-        for (i, e) in raw[index.data.clone()].chunks_exact(32).enumerate() {
+        for (i, e) in raw[index.data.clone()].as_chunks::<32>().0.iter().enumerate() {
             if e.iter().all(|&b| b == 0xFF) {
                 break; // the rest is empty
             }
@@ -330,7 +330,7 @@ impl SydfsImage {
             .filter(|&a| a + word(9) <= len && word(9) >= 32);
         let zones_at = zones_at.context("the data areas make no sense")?;
         let btif = raw[zones_at..zones_at + word(9)]
-            .chunks_exact(16)
+            .as_chunks::<16>().0.iter()
             .find(|z| &z[..4] == b"BTIF");
         let btif = btif.context("the firmware has no Bluetooth data area")?;
         let (start, size) = (u32le(btif, 4), u32le(btif, 8));

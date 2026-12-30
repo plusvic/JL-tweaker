@@ -292,7 +292,7 @@ impl<'a, T: Transport> Chip<'a, T> {
 
     /// Erase one sector, write it and check that it reads back correctly.
     fn write_sector(&mut self, addr: usize, data: &[u8]) -> Result<()> {
-        assert!(addr % SECTOR == 0 && data.len() == SECTOR);
+        assert!(addr.is_multiple_of(SECTOR) && data.len() == SECTOR);
         self.exec(ERASE_SECTOR, &(addr as u32).to_be_bytes())?;
         for (i, block) in data.chunks(WRITE_CHUNK).enumerate() {
             let at = (addr + i * WRITE_CHUNK) as u32;
