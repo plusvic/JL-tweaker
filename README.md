@@ -7,8 +7,8 @@ settings of JieLi Bluetooth modules.
 |---|---|
 | AC696N family, such as AC6969A (marked `69A2`) and AC6965A (marked `65A4`) | Full |
 | AC695N family, such as AC6955F (marked `55F4`) | Read-only: `info`, `backup`, `chimes list`, `chimes export`, `settings show` |
-| AC692N family, such as AC6925C (marked `25C4`) | All but `settings`. Its chimes are MP3 |
-| AC690N family, such as AC6905C (marked `5C4`) | All but `settings`. Its chimes are MP3 |
+| AC692N family, such as AC6925C (marked `25C4`) | All but changing settings. Its chimes are MP3 |
+| AC690N family, such as AC6905C (marked `5C4`) | All but changing settings. Its chimes are MP3 |
 
 ```
 Computer --USB--> Pico --D+/D- and switched 5V--> USB-A socket or 2 pin headers --> module
@@ -198,7 +198,8 @@ The commands are the same, with these differences:
 
 ## Settings
 
-These only work on AC696N chips so far, such as the `69A2` and the `65A4`.
+They can be changed on AC696N chips, such as the `69A2` and the `65A4`. On AC692N
+and AC690N chips they are other settings, and can only be read (see below).
 
 ```
 jl-tweaker settings show
@@ -215,6 +216,17 @@ jl-tweaker settings patch BACKUP --auto-off 10 -o OUT     change a backup file
 0 is refused because JieLi's code does not treat it as "off": the chimes would
 play at full volume, and the module could switch off at once. These are standard
 JieLi settings, but a manufacturer can build firmware that ignores them.
+
+### AC692N and AC690N chips
+
+`settings show` works on these chips too, but shows other values:
+
+- **Transmit power:** of Bluetooth. A higher value should reach further.
+- **Call speaker and call microphone:** their levels in phone calls.
+
+The names come from JieLi's configuration tool. We have not changed the values to
+see what they do. In JieLi's code for AC690N chips, the chime volume and the
+switch-off time are part of the program, so the tool can't show or change them.
 
 ## What it checks before writing
 

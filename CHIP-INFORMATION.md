@@ -21,7 +21,8 @@ Each statement says how sure it is:
 | Renaming | works | only simulated | works | works |
 | Replacing chimes | only simulated | only simulated | only simulated | works |
 | Chime format | WTG | WTG and MP3 | MP3 | MP3 |
-| Volume, switch-off time | can be changed | can be changed | not supported yet | not supported yet |
+| Volume, switch-off time | can be changed | can be changed | not found | not found |
+| Transmit power, call levels | not looked for | not looked for | 8, 20, 20 (read only) | 7, 20, 20 (read only) |
 
 Everything in this table is measured, except these points:
 
@@ -156,6 +157,24 @@ XORed with a keystream made from the chip key.
 - **Bluetooth address:** AC696N modules keep it in an area called BTIF. Backups can
   contain it, together with pairing data, so keep them private.
 
+### Settings on the `25C4` and `5C4`
+
+`bt_cfg.bin` has three values after the names, the PIN and the Bluetooth address:
+
+| | `25C4` | `5C4` | Name in JieLi's configuration tool |
+|---|---|---|---|
+| Transmit power | 8 | 7 | `RF POWER` |
+| Speaker level in calls | 20 | 20 | `dac_analog_gain` |
+| Microphone level in calls | 20 | 20 | `mic_analog_gain` |
+
+- The values are measured. Their meaning is assumed: the tool lists these names in the
+  same order, and the example files that come with it have the same two 20s. Changing
+  them has not been tried.
+- **There is no chime volume or switch-off time.** In JieLi's AC690N code they are
+  constants in the program, `NOTICE_VOL_VALUE` and `AUTO_SHUT_DOWN_TIME`. Changing them
+  would mean editing the program of each module (documented). For the `25C4` this is
+  assumed.
+
 ### Chimes
 
 | | `69A2` | `65A4` | `25C4` | `5C4` |
@@ -200,6 +219,8 @@ chimes sound like a phone call.
 - The backups of the `69A2`, `65A4`, `25C4` and `5C4` modules.
 - [JieLi AC6965A datasheet](https://unagidojyou.com/document/2023/03/AC6965A.pdf), for
   the `65A4` pins.
+- [JieLi's AC690N development kit](https://github.com/christian-kramer/JieLi-AC690X-Familiarization),
+  for the settings of the `25C4` and `5C4`.
 - [kagaimiq's chip notes](https://github.com/kagaimiq/jielie), for the markings and the
   `5C4` pins.
 - [kagaimiq's notes on the flash-mode signal](https://kagaimiq.github.io/jielie/isp/usb/usb-key.html)
