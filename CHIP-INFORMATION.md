@@ -19,16 +19,15 @@ Each statement says how sure it is:
 | Way into flash mode | direct | through its own firmware | direct | direct |
 | Reading | works | works | works | works |
 | Renaming | works | only simulated | works | works |
-| Replacing chimes | only simulated | only simulated | works | works |
+| Replacing chimes | works | only simulated | works | works |
 | Chime format | WTG | WTG and MP3 | MP3 | MP3 |
 | Volume, switch-off time | can be changed | can be changed | not found | not found |
 | Transmit power, call levels | not looked for | not looked for | 8, 20, 20 (read only) | 7, 20, 20 (read only) |
 
 Everything in this table is measured, except these points:
 
-- **"Can be changed"** was tested only with simulated modules and test data.
-- **Renaming the `69A2`** was done with our first script. We have no record of doing it
-  with the current program.
+- **"Can be changed"** means that the number can be written, not that the module obeys
+  it. See the notes on the `69A2`. On the `65A4` it is only simulated.
 
 The last digit of the marking is the flash size in megabits (documented): 2 is 256 KB
 and 4 is 512 KB. This matches the four sizes we read.
@@ -72,6 +71,12 @@ next power-on.
   know the cause.
 - If it misses the signal, it does **not** appear as a USB disk, so there is no
   second way in: the 5V has to be reconnected.
+- **Renaming and replacing chimes work** on the real module.
+- **It seems to ignore its volume settings.** Setting 524 has the maximum volume, the
+  start-up volume and the chime volume: 31, 25 and 25. Changing the chime volume from
+  25 to 5, or the start-up volume, made no difference that could be heard. The phone's
+  volume doesn't change the chimes either. We don't know why: the volumes could be fixed
+  in the program, or the module could remember its own.
 
 ### `65A4` (AC6965A)
 
@@ -208,7 +213,7 @@ chimes sound like a phone call.
 3. Does a real `65A4` start normally after a rename?
 4. Does the `65A4` enter flash mode by itself when its firmware can't start?
 5. Is the flash of an AC695N chip organised like the AC696N one? We have none to check.
-6. Do replaced chimes play correctly on the `69A2` and `65A4`?
+6. Do replaced chimes play correctly on the `65A4`?
 7. Does the circuit board, which switches the 5V by itself, remove the problems with
    the 5V contact? It has not been built yet.
 

@@ -21,9 +21,9 @@ Computer --USB--> Pico --D+/D- and switched 5V--> USB-A socket or 2 pin headers 
 | `hardware/` | KiCad 7 schematic and circuit board, PDFs, parts list and order files |
 
 **Status:** on a breadboard, reading works with a real AC6969A, AC6965A, AC6925C
-and AC6905C. Renaming and changing chimes work with the last two. On the AC6969A
-and AC6965A they are only tested against a simulated module, and so is changing
-settings. The circuit board has not been built yet, so its power switch and
+and AC6905C. Renaming and changing chimes work with all of them except the
+AC6965A, where they are only tested against a simulated module. Changing settings
+is still being tested. The circuit board has not been built yet, so its power switch and
 protection chip are untested.
 
 ## 1. Put the firmware on the Pico
@@ -209,7 +209,8 @@ jl-tweaker settings patch BACKUP --auto-off 10 -o OUT     change a backup file
 ```
 
 - **Chime volume:** how loud the module's own chimes are, from 1 to its maximum
-  (usually 31).
+  (usually 31). It made no difference on our AC6969A. To make a chime quieter
+  there, lower the volume of the WAV file and use `--raw`.
 - **Switch-off time:** minutes without a connection before the module switches
   itself off, from 1 to 255.
 
