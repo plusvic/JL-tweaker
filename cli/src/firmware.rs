@@ -121,7 +121,7 @@ impl Firmware {
         match self {
             Firmware::Jlfs(i) => Ok(i),
             Firmware::Sydfs(_) => {
-                bail!("this is not supported yet for AC692N and AC690N chips")
+                bail!("settings are not supported on this chip yet")
             }
         }
     }
