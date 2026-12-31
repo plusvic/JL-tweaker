@@ -116,12 +116,12 @@ impl Firmware {
         }
     }
 
-    /// The JLFS image, for what we can only do in that format so far.
+    /// The JLFS image, for changing settings. In SYDFS we can only read them.
     pub fn jlfs(&self) -> Result<&JlfsImage> {
         match self {
             Firmware::Jlfs(i) => Ok(i),
             Firmware::Sydfs(_) => {
-                bail!("settings are not supported on this chip yet")
+                bail!("the settings of this chip can only be read")
             }
         }
     }

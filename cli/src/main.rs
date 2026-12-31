@@ -31,6 +31,7 @@ use std::fs;
 use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+use sydfs::SydfsImage;
 
 /// Read, back up, rename and change the chimes and settings of JieLi Bluetooth
 /// modules (AC696N, AC692N and AC690N; AC695N read-only).
@@ -90,7 +91,7 @@ enum Command {
     /// List, save or replace the module's chimes
     #[command(subcommand)]
     Chimes(ChimesCmd),
-    /// Show or change the chime volume and the switch-off time
+    /// Show or change the settings, such as the chime volume
     #[command(subcommand)]
     Settings(SettingsCmd),
     /// Show what a backup file contains (no tool needed)
@@ -426,7 +427,10 @@ fn settings(
 ) -> Result<()> {
     match command {
         SettingsCmd::Show { file } => with_image(port, wait, file, |img| {
-            let img = img.jlfs()?;
+            let img = match img {
+                Firmware::Jlfs(i) => i,
+                Firmware::Sydfs(i) => return show_radio_settings(i),
+            };
             let s = img.settings();
             match (s.chime_volume, img.max_volume()) {
                 (Some(0), _) => println!("Chime volume:     full (0)"),
@@ -475,6 +479,18 @@ fn settings(
             Ok(())
         }),
     }
+}
+
+/// Show the settings of AC692N and AC690N chips. They are not the same as the
+/// ones of newer chips.
+fn show_radio_settings(img: &SydfsImage) -> Result<()> {
+    let s = img
+        .settings()
+        .context("the settings are not in this firmware's usual place")?;
+    println!("Transmit power:   {}", s.power);
+    println!("Call speaker:     {}", s.speaker);
+    println!("Call microphone:  {}", s.microphone);
+    Ok(())
 }
 
 /// "1 minute", "2 minutes" and so on.

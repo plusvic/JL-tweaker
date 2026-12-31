@@ -38,9 +38,27 @@ const FIXED_KEY: u16 = 0xFFFF;
 /// length (16 bit), and after it the names.
 const NAME_COUNT: usize = 4;
 
+/// Position in `bt_cfg.bin` of the PIN, four digits. It comes after room for 20
+/// names of 32 bytes. After it are the Bluetooth address (6 bytes) and the
+/// values in `RadioSettings`, one byte each.
+const PIN: usize = NAME_COUNT + 1 + 20 * 32;
+
 /// Where a module's own copy of `bt_cfg.bin` is, counted from the start of its
 /// "BTIF" area.
 const COPY_AT: usize = 0x20;
+
+/// The settings in `bt_cfg.bin`, which we can only read. JieLi's configuration
+/// tool shows them in this order, as "RF POWER", "dac_analog_gain" and
+/// "mic_analog_gain".
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RadioSettings {
+    /// Bluetooth transmit power.
+    pub power: u8,
+    /// Speaker level in phone calls.
+    pub speaker: u8,
+    /// Microphone level in phone calls.
+    pub microphone: u8,
+}
 
 /// How `bt_cfg.bin` stores the name.
 #[derive(Debug, Clone, Copy)]
@@ -384,6 +402,20 @@ impl SydfsImage {
         self.name_at(self.copy_at.unwrap_or(self.config.data.start))
     }
 
+    /// The settings that the module uses, or `None` if they are not where we
+    /// know them. The PIN before them shows that we are in the right place.
+    pub fn settings(&self) -> Option<RadioSettings> {
+        let start = self.copy_at.unwrap_or(self.config.data.start);
+        let config = &self.decrypted[start..start + self.config.data.len()];
+        let b = config.get(PIN..PIN + 13)?;
+        let found = b[..4].iter().all(u8::is_ascii_digit);
+        found.then(|| RadioSettings {
+            power: b[10],
+            speaker: b[11],
+            microphone: b[12],
+        })
+    }
+
     /// The parts of the `btif` area that a new name changes. The rest of that
     /// area belongs to this one module.
     pub fn name_in_btif(&self) -> Vec<Range<usize>> {
@@ -678,6 +710,8 @@ pub mod tests {
         cfg[2..4].copy_from_slice(&704u16.to_le_bytes());
         cfg[4] = 1;
         cfg[5..37].fill(0);
+        cfg[PIN..PIN + 4].copy_from_slice(b"0000");
+        cfg[PIN + 10..PIN + 13].copy_from_slice(&[7, 20, 21]);
         let at = if br17 { 5 } else { 7 };
         cfg[at..at + name.len()].copy_from_slice(name.as_bytes());
         if !br17 {
@@ -754,6 +788,25 @@ pub mod tests {
             assert!(img.with_name(name).unwrap() == sample(0x2606, name));
         }
         assert!(img.with_name(&"x".repeat(30)).is_err());
+    }
+
+    /// The settings are read from the module's own copy, if it has one.
+    #[test]
+    fn reads_settings() {
+        for (key, br17) in [(0x2606, false), (0x3496, true)] {
+            let mut raw = sample_of(key, "Name", br17);
+            let img = SydfsImage::parse(&raw).unwrap();
+            let expected =
+                RadioSettings { power: 7, speaker: 20, microphone: 21 };
+            assert_eq!(img.settings(), Some(expected));
+            let mut copy = img.decrypted[img.config.data.clone()].to_vec();
+            copy[PIN + 10] = 9;
+            let c = crc16(&copy[2..]);
+            copy[..2].copy_from_slice(&c.to_le_bytes());
+            raw[0x6E020..0x6E020 + copy.len()].copy_from_slice(&copy);
+            let img = SydfsImage::parse(&raw).unwrap();
+            assert_eq!(img.settings().unwrap().power, 9);
+        }
     }
 
     /// The older BR17 variant works the same, with names up to 31 bytes.
