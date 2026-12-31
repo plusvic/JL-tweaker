@@ -21,9 +21,9 @@ Computer --USB--> Pico --D+/D- and switched 5V--> USB-A socket or 2 pin headers 
 | `hardware/` | KiCad 7 schematic and circuit board, PDFs, parts list and order files |
 
 **Status:** on a breadboard, reading works with a real AC6969A, AC6965A, AC6925C
-and AC6905C, renaming with an AC6925C and an AC6905C, and changing chimes with an
-AC6905C. The rest, including `settings`, is only tested against a simulated
-module. The circuit board has not been built yet, so its power switch and
+and AC6905C. Renaming and changing chimes work with the last two. On the AC6969A
+and AC6965A they are only tested against a simulated module, and so is changing
+settings. The circuit board has not been built yet, so its power switch and
 protection chip are untested.
 
 ## 1. Put the firmware on the Pico

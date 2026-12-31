@@ -19,7 +19,7 @@ Each statement says how sure it is:
 | Way into flash mode | direct | through its own firmware | direct | direct |
 | Reading | works | works | works | works |
 | Renaming | works | only simulated | works | works |
-| Replacing chimes | only simulated | only simulated | only simulated | works |
+| Replacing chimes | only simulated | only simulated | works | works |
 | Chime format | WTG | WTG and MP3 | MP3 | MP3 |
 | Volume, switch-off time | can be changed | can be changed | not found | not found |
 | Transmit power, call levels | not looked for | not looked for | 8, 20, 20 (read only) | 7, 20, 20 (read only) |
@@ -102,8 +102,7 @@ What its own firmware does on USB (measured):
   measured.
 - With early versions of our firmware it often answered but didn't appear on USB.
   Detecting the module's power before sending the signal helped.
-- Real renaming works. Replacing chimes has been tested in the simulator; the
-  result on the real module is still to be confirmed.
+- **Renaming and replacing chimes work** on the real module.
 
 ### `5C4` (AC6905C)
 
@@ -209,7 +208,7 @@ chimes sound like a phone call.
 3. Does a real `65A4` start normally after a rename?
 4. Does the `65A4` enter flash mode by itself when its firmware can't start?
 5. Is the flash of an AC695N chip organised like the AC696N one? We have none to check.
-6. Do replaced chimes play correctly on the `69A2`, `65A4` and `25C4`?
+6. Do replaced chimes play correctly on the `69A2` and `65A4`?
 7. Does the circuit board, which switches the 5V by itself, remove the problems with
    the 5V contact? It has not been built yet.
 
