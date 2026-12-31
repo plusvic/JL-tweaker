@@ -186,15 +186,18 @@ The names are the same for every module. `chimes list` shows which ones yours ha
 for something else. JieLi's own names are accepted too. Other chimes keep the name
 they have in the module.
 
-### AC692N chips
+### AC692N and AC690N chips
 
 The commands are the same, with these differences:
 
 - **Format:** MP3, 16 kHz mono at 24 kbit/s, so the quality is better. `export`
   saves `.mp3` files, and `set` takes them back as exact copies.
-- **Space:** about 10 seconds for all chimes together.
+- **Space:** for all chimes together, about 10 seconds on our AC6925C, but only
+  about 1.5 seconds on our AC6905C.
 
 ## Settings
+
+These only work on AC696N chips so far, such as the `69A2` and the `65A4`.
 
 ```
 jl-tweaker settings show
