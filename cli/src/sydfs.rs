@@ -522,6 +522,13 @@ impl SydfsImage {
         .collect()
     }
 
+    /// Whether the module can have stereo chimes. A BR17 module came with one,
+    /// so `export` can save one and it must be possible to put it back. We
+    /// have not seen any in BR21 firmware.
+    fn plays_stereo(&self) -> bool {
+        self.name_format.crc.is_none()
+    }
+
     /// The part of the flash that holds the chimes and nothing else.
     fn chime_area(&self) -> Result<Range<usize>> {
         let is_mp3 = |f: &&File| f.name.ends_with(".mp3");
@@ -603,8 +610,14 @@ impl SydfsImage {
                 "{} is given twice",
                 s.name
             );
-            crate::mp3::check(&s.data)
+            let mono = crate::mp3::is_mono(&s.data)
                 .with_context(|| format!("{} is not a valid chime", s.name))?;
+            ensure!(
+                mono || self.plays_stereo(),
+                "the file for {} is stereo, and this chip needs mono; use a \
+                WAV file",
+                s.name
+            );
             let old = chimes.iter_mut().find(|o| o.name == s.name);
             old.with_context(|| {
                 format!("the module has no chime called {}", s.name)
@@ -760,6 +773,12 @@ pub mod tests {
         let new = img.with_chimes(&[chime.clone()]).unwrap();
         let back = SydfsImage::parse(&new).unwrap();
         assert!(back.chimes().contains(&chime) && back.name() == "LQSC_BT");
+        // Stereo chimes are for BR17 only.
+        let stereo = [&[0xFF, 0xF3, 0x38, 0x44][..], &[7; 104]].concat();
+        let chime = Chime { name: "pc".into(), data: stereo };
+        assert!(img.with_chimes(&[chime.clone()]).is_ok());
+        let br21 = SydfsImage::parse(&sample(0x2606, "XY-BT")).unwrap();
+        assert!(br21.with_chimes(&[chime]).is_err());
         for at in [5, 0x40, 0x2004, 0x35C8, 0x2700, 0x3DD0, 0x3DF0, 0x45D0] {
             let mut bad = raw.clone();
             bad[at] ^= 1;

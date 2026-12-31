@@ -30,16 +30,14 @@ pub fn encode(samples: &[i16]) -> Result<Vec<u8>> {
         .map_err(|e| anyhow!("the MP3 encoder failed: {e:?}"))?;
     enc.flush_to_vec::<FlushGap>(&mut out)
         .map_err(|e| anyhow!("the MP3 encoder failed: {e:?}"))?;
-    check(&out).context("internal check of the MP3 failed")?;
+    ensure!(is_mono(&out)?, "internal check of the MP3 failed");
     Ok(out)
 }
 
-/// Check that a module can play an MP3: mono, not more than 24 kHz, and
-/// complete.
-pub fn check(d: &[u8]) -> Result<()> {
-    let (_, mono) = measure(d)?;
-    ensure!(mono, "it is stereo, and new chimes must be mono");
-    Ok(())
+/// Check that an MP3 is complete and not above 24 kHz, and tell whether it is
+/// mono.
+pub fn is_mono(d: &[u8]) -> Result<bool> {
+    measure(d).map(|(_, mono)| mono)
 }
 
 /// How long an MP3 plays.
@@ -89,7 +87,7 @@ pub fn load(path: &Path, raw: bool) -> Result<Vec<u8>> {
     if crate::audio::has_extension(path, "mp3") {
         let d = std::fs::read(path)
             .with_context(|| format!("cannot read {}", path.display()))?;
-        check(&d).with_context(|| {
+        is_mono(&d).with_context(|| {
             format!(
                 "cannot use {0} as it is.\nConvert it first: ffmpeg -i \
                 \"{0}\" -c:a pcm_s16le chime.wav\nCause",
@@ -122,18 +120,22 @@ mod tests {
         assert_eq!(mp3.len(), (s * BYTES_PER_SECOND as f64).round() as usize);
     }
 
-    /// Stereo, damaged and cut-off files are refused.
+    /// Damaged and cut-off files are refused, and stereo is recognised.
     #[test]
     fn rejects_other_files() {
         let mp3 = encode(
             &prepare(&sine(16000, 800.0, 0.5), 16000, RATE, false).unwrap(),
         )
         .unwrap();
-        for (at, value) in [(1, 0xFB), (3, 0x44), (0, 0), (216, 0)] {
+        for (at, value) in [(1, 0xFB), (0, 0), (216, 0)] {
             let mut bad = mp3.clone();
             bad[at] = value;
-            assert!(check(&bad).is_err());
+            assert!(is_mono(&bad).is_err());
         }
+        assert!(is_mono(&mp3).unwrap());
+        let mut stereo = mp3.clone();
+        stereo[3] = 0x44;
+        assert!(!is_mono(&stereo).unwrap());
         assert!(
             seconds(&mp3[..mp3.len() - 1]).is_err()
                 && seconds(&[]).is_err()
