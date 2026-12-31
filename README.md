@@ -8,7 +8,7 @@ settings of JieLi Bluetooth modules.
 | AC696N family, such as AC6969A (marked `69A2`) and AC6965A (marked `65A4`) | Full |
 | AC695N family, such as AC6955F (marked `55F4`) | Read-only: `info`, `backup`, `chimes list`, `chimes export`, `settings show` |
 | AC692N family, such as AC6925C (marked `25C4`) | All but `settings`. Its chimes are MP3 |
-| AC690N family, such as AC6905C (marked `5C4`) | All but `settings`. Its chimes are MP3. Writing has only been tested with a simulated module |
+| AC690N family, such as AC6905C (marked `5C4`) | All but `settings`. Its chimes are MP3 |
 
 ```
 Computer --USB--> Pico --D+/D- and switched 5V--> USB-A socket or 2 pin headers --> module
@@ -20,10 +20,11 @@ Computer --USB--> Pico --D+/D- and switched 5V--> USB-A socket or 2 pin headers 
 | `cli/` | The `jl-tweaker` command-line program in Rust |
 | `hardware/` | KiCad 7 schematic and circuit board, PDFs, parts list and order files |
 
-**Status:** on a breadboard, reading works with a real AC6969A, AC6965A and
-AC6925C, and renaming with an AC6925C. Changing chimes and settings is tested
-against a simulated module. The circuit board has not been built yet, so its
-power switch and protection chip are untested.
+**Status:** on a breadboard, reading works with a real AC6969A, AC6965A, AC6925C
+and AC6905C, renaming with an AC6925C and an AC6905C, and changing chimes with an
+AC6905C. The rest, including `settings`, is only tested against a simulated
+module. The circuit board has not been built yet, so its power switch and
+protection chip are untested.
 
 ## 1. Put the firmware on the Pico
 

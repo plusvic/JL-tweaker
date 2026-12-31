@@ -1,6 +1,6 @@
 # What we know about the chips
 
-Findings from working with real JieLi modules, as of 30 December 2026.
+Findings from working with real JieLi modules, as of 31 December 2026.
 Each statement says how sure it is:
 
 - **Measured:** seen on the real module, or decoded from its backup.
@@ -18,7 +18,8 @@ Each statement says how sure it is:
 | Original name | BT5.3-Audio | HW-BT | XY-BT | LQSC_BT |
 | Way into flash mode | direct | through its own firmware | direct | direct |
 | Reading | works | works | works | works |
-| Renaming | works | only simulated | works | only simulated |
+| Renaming | works | only simulated | works | works |
+| Replacing chimes | only simulated | only simulated | only simulated | works |
 | Chime format | WTG | WTG and MP3 | MP3 | MP3 |
 | Volume, switch-off time | can be changed | can be changed | not supported yet | not supported yet |
 
@@ -115,8 +116,8 @@ What its own firmware does on USB (measured):
   BTIF area, at `0x6f020`, without encryption. Our first rename wrote only the original,
   and the module kept its old name, so it uses the copy. Version 0.15.2 changes both.
   None of the other three modules has such a copy.
-- After that first rename the module still started. Changing both names, and replacing
-  chimes, has only been tested with a simulated module so far.
+- **Renaming and replacing chimes work.** With both copies changed, a phone shows the
+  new name, and new chimes work on the real module.
 
 ### AC695N family (BR23), not tested
 
@@ -188,10 +189,9 @@ chimes sound like a phone call.
 2. Why does the `69A2` sometimes stop replying after a correct answer?
 3. Does a real `65A4` start normally after a rename?
 4. Does the `65A4` enter flash mode by itself when its firmware can't start?
-5. Does a real `5C4` show the new name when both copies are changed?
-6. Is the flash of an AC695N chip organised like the AC696N one? We have none to check.
-7. Do replaced chimes play correctly on real modules?
-8. Does the circuit board, which switches the 5V by itself, remove the problems with
+5. Is the flash of an AC695N chip organised like the AC696N one? We have none to check.
+6. Do replaced chimes play correctly on the `69A2`, `65A4` and `25C4`?
+7. Does the circuit board, which switches the 5V by itself, remove the problems with
    the 5V contact? It has not been built yet.
 
 ## Sources
